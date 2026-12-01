@@ -55,7 +55,7 @@ jobs:
       - name: Deploy to EC2 Instance
         uses: appleboy/ssh-action@v1.0.3
         with:
-          host: ${{ vars.TARGET_HOST_IP }}  # Lee tu IP 18.216.244.5
+          host: ${{ vars.TARGET_HOST_IP }}  # IP elástica de la EC2 (variable del repo)
           username: ec2-user                 # Usuario Amazon Linux
           key: ${{ secrets.EC2_SSH_KEY }}     # Tu llave .pem
           port: 22
@@ -94,9 +94,13 @@ jobs:
               docker rm ${{ env.CONTAINER_NAME }} || true
               docker image prune -f
             
+              # --- RED COMPARTIDA CON KAFKA (repo TCGstore-Kafka): el BFF llega al broker como kafka:9092 ---
+              docker network inspect tcgstore-net > /dev/null 2>&1 || docker network create tcgstore-net
+
               # --- MAPEO CRUZADO: Puerto 80 del Servidor al 8080 del Contenedor ---
               docker run -d \
                 --name ${{ env.CONTAINER_NAME }} \
+                --network tcgstore-net \
                 -p 80:8080 \
                 -e PORT=8080 \
                 -e API_GATEWAY_SECRET='${{ secrets.API_GATEWAY_SECRET }}' \
@@ -107,6 +111,8 @@ jobs:
                 -e COGNITO_ISSUER_URI='${{ vars.COGNITO_ISSUER_URI }}' \
                 -e COGNITO_CLIENT_ID='${{ vars.COGNITO_CLIENT_ID }}' \
                 -e SNS_TOPIC_ARN='${{ vars.SNS_TOPIC_ARN }}' \
+                -e KAFKA_BOOTSTRAP_SERVERS='kafka:9092' \
+                -e KAFKA_TOPIC_COMPRAS='compras' \
                 --restart unless-stopped \
                 ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
             "

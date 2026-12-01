@@ -43,6 +43,9 @@ dependencies {
     implementation platform('software.amazon.awssdk:bom:2.29.52')
     implementation 'software.amazon.awssdk:sns'
 
+    // 6. Kafka (módulo compras): KafkaTemplate para publicar "compra.creada" en el tópico "compras"
+    implementation 'org.springframework.boot:spring-boot-starter-kafka'
+
 }
 
 tasks.named('test') {
