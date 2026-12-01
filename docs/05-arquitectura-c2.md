@@ -4,7 +4,7 @@ Todo el sistema conectado, agrupado por el **proveedor de nube** donde vive cada
 
 ![Diagrama C2 de TCG Store](c4-c2-contenedores.png)
 
-(Versión editable: [`c4-c2-contenedores.svg`](c4-c2-contenedores.svg))
+(Diagrama construido en draw.io junto al profesor.)
 
 ## 5.1 Contenedores
 
